@@ -17,6 +17,7 @@ import (
 	"github.com/aws/smithy-go/tracing"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 	"net/http"
+	"sync/atomic"
 )
 
 type HTTPClient interface {
@@ -164,6 +165,8 @@ type Options struct {
 
 	// Signature Version 4a (SigV4a) Signer
 	httpSignerV4a httpSignerV4a
+
+	timeOffset *atomic.Int64
 
 	// The initial DefaultsMode used when the client options were constructed. If the
 	// DefaultsMode was set to aws.DefaultsModeAuto this will store what the resolved

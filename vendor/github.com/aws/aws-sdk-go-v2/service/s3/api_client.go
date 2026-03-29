@@ -7,6 +7,11 @@ import (
 	cryptorand "crypto/rand"
 	"errors"
 	"fmt"
+	"net"
+	"net/http"
+	"sync/atomic"
+	"time"
+
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/defaults"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
@@ -33,10 +38,6 @@ import (
 	smithyrand "github.com/aws/smithy-go/rand"
 	"github.com/aws/smithy-go/tracing"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
-	"net"
-	"net/http"
-	"sync/atomic"
-	"time"
 )
 
 const ServiceID = "S3"
@@ -274,6 +275,7 @@ func (c *Client) invokeOperation(
 	for _, fn := range optFns {
 		fn(&options)
 	}
+	options.timeOffset = c.timeOffset
 
 	setSafeEventStreamClientLogMode(&options, opID)
 
@@ -762,6 +764,7 @@ func addRetry(stack *middleware.Stack, o Options) error {
 	attempt := retry.NewAttemptMiddleware(o.Retryer, smithyhttp.RequestCloner, func(m *retry.Attempt) {
 		m.LogAttempts = o.ClientLogMode.IsRetries()
 		m.OperationMeter = o.MeterProvider.Meter("github.com/aws/aws-sdk-go-v2/service/s3")
+		m.ClientSkew = o.timeOffset
 	})
 	if err := stack.Finalize.Insert(attempt, "ResolveAuthScheme", middleware.Before); err != nil {
 		return err

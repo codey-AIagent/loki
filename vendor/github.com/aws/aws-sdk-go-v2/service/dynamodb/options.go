@@ -14,6 +14,7 @@ import (
 	"github.com/aws/smithy-go/tracing"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 	"net/http"
+	"sync/atomic"
 )
 
 type HTTPClient interface {
@@ -148,6 +149,8 @@ type Options struct {
 
 	// Priority list of preferred auth scheme names (e.g. sigv4a).
 	AuthSchemePreference []string
+
+	timeOffset *atomic.Int64
 }
 
 // Copy creates a clone where the APIOptions list is deep copied.

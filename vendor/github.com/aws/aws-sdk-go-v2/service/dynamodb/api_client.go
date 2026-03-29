@@ -272,6 +272,7 @@ func (c *Client) invokeOperation(
 	for _, fn := range optFns {
 		fn(&options)
 	}
+	options.timeOffset = c.timeOffset
 
 	finalizeOperationRetryMaxAttempts(&options, *c)
 
@@ -740,6 +741,7 @@ func addRetry(stack *middleware.Stack, o Options) error {
 	attempt := retry.NewAttemptMiddleware(o.Retryer, smithyhttp.RequestCloner, func(m *retry.Attempt) {
 		m.LogAttempts = o.ClientLogMode.IsRetries()
 		m.OperationMeter = o.MeterProvider.Meter("github.com/aws/aws-sdk-go-v2/service/dynamodb")
+		m.ClientSkew = o.timeOffset
 	})
 	if err := stack.Finalize.Insert(attempt, "ResolveAuthScheme", middleware.Before); err != nil {
 		return err
