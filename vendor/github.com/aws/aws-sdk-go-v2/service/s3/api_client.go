@@ -297,6 +297,12 @@ func (c *Client) invokeOperation(
 		}
 	}
 
+	if mw, ok := stack.Finalize.Get((*retry.Attempt)(nil).ID()); ok {
+		if attempt, ok := mw.(*retry.Attempt); ok {
+			attempt.ClientSkew = c.timeOffset
+		}
+	}
+
 	ctx, err = withOperationMetrics(ctx, options.MeterProvider)
 	if err != nil {
 		return nil, metadata, err
