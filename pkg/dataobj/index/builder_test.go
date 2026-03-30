@@ -318,6 +318,7 @@ func TestIndexBuilder_staleData(t *testing.T) {
 			BuilderBaseConfig: testBuilderConfig,
 			EventsPerIndex:    16,
 			FlushInterval:     time.Millisecond, // Flush stale data very often
+			MaxIdleTime:       time.Hour,        // Keep idle flush from bypassing stale-data logic
 			MaxAge:            0,                // Consider all data stale
 		},
 		metastore.Config{},
