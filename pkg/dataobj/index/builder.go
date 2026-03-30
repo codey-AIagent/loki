@@ -431,13 +431,14 @@ func (p *Builder) flushPartition(ctx context.Context, partition int32, triggerTy
 		level.Info(p.logger).Log("msg", "flushing partition",
 			"partition", partition, "events", len(eventsToFlush), "trigger", triggerType)
 
-		p.buildAndCommitIndex(calculationCtx, eventsToFlush, partition, triggerType)
-		// Reset metrics for stale partition so we don't leave it high indefinitely if the partition stays inactive
-		p.metrics.setProcessingDelay(partition, time.Now())
+		if p.buildAndCommitIndex(calculationCtx, eventsToFlush, partition, triggerType) {
+			// Reset metrics for stale partition so we don't leave it high indefinitely if the partition stays inactive.
+			p.metrics.setProcessingDelay(partition, time.Now())
+		}
 	}()
 }
 
-func (p *Builder) buildAndCommitIndex(ctx context.Context, events []bufferedEvent, partition int32, triggerType triggerType) {
+func (p *Builder) buildAndCommitIndex(ctx context.Context, events []bufferedEvent, partition int32, triggerType triggerType) bool {
 	defer p.cleanupPartition(partition)
 
 	// Submit to indexer service and wait for completion
@@ -445,23 +446,24 @@ func (p *Builder) buildAndCommitIndex(ctx context.Context, events []bufferedEven
 	if err != nil {
 		if errors.Is(context.Cause(ctx), ErrPartitionRevoked) {
 			level.Debug(p.logger).Log("msg", "partition revoked, aborting index build", "partition", partition, "trigger", triggerType)
-			return
+			return false
 		}
 		level.Error(p.logger).Log("msg", "failed to build index", "partition", partition, "err", err, "trigger", triggerType)
-		return
+		return false
 	}
 
 	// Commit the records
 	if err := p.commitRecords(ctx, records); err != nil {
 		if errors.Is(context.Cause(ctx), ErrPartitionRevoked) {
 			level.Debug(p.logger).Log("msg", "partition revoked, aborting index commit", "partition", partition, "trigger", triggerType)
-			return
+			return false
 		}
 		level.Error(p.logger).Log("msg", "failed to commit records", "partition", partition, "err", err, "trigger", triggerType)
-		return
+		return false
 	}
 
 	p.markEventsCompleted(partition, len(records))
+	return true
 }
 
 // bufferAndTryProcess is the unified method that handles both buffering and processing decisions
