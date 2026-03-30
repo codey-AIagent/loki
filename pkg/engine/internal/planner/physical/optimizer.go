@@ -236,10 +236,11 @@ func clampExpression(e Expression, tr TimeRange) (Expression, bool) {
 		case types.BinaryOpGte, types.BinaryOpGt:
 			if t2.Before(tr.Start) {
 				ts = types.Timestamp(tr.Start.UnixNano())
+				e.Op = types.BinaryOpGte
 			}
 		case types.BinaryOpLte, types.BinaryOpLt:
 			// We treat the end time as exclusive, so when clamping "time < max" we switch to "time <= max".
-			// Start time is inclusive so we don't need to do the same thing there.
+			// Start time is inclusive, so when clamping "time > min" we switch to "time >= min" above.
 			if t2.After(tr.End) {
 				ts = types.Timestamp(tr.End.UnixNano())
 				e.Op = types.BinaryOpLte
