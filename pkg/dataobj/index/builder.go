@@ -383,7 +383,7 @@ func (p *Builder) checkAndFlushPartitions(ctx context.Context) {
 		}
 
 		// Flush partitions which haven't received new events for MaxIdleTime
-		if time.Since(state.lastActivity) >= p.cfg.MaxIdleTime {
+		if len(state.events) > 0 && time.Since(state.lastActivity) >= p.cfg.MaxIdleTime {
 			level.Info(p.logger).Log(
 				"msg", "will flush idle partition",
 				"partition", partition,
