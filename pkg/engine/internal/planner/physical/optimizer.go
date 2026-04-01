@@ -184,11 +184,15 @@ func (r *clampPredicates) apply(root Node) bool {
 	})
 	changed := false
 	for _, n := range nodes {
+		var clamped bool
 		switch n := n.(type) {
 		case *DataObjScan:
-			n.Predicates, changed = r.clamp(n.Predicates, n.MaxTimeRange)
+			n.Predicates, clamped = r.clamp(n.Predicates, n.MaxTimeRange)
 		case *PointersScan:
-			n.Predicates, changed = r.clamp(n.Predicates, n.MaxTimeRange())
+			n.Predicates, clamped = r.clamp(n.Predicates, n.MaxTimeRange())
+		}
+		if clamped {
+			changed = true
 		}
 	}
 	return changed
