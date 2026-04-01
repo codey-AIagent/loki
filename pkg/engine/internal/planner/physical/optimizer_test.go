@@ -314,6 +314,20 @@ func TestClampExpression(t *testing.T) {
 	}
 }
 
+func TestClampExpressionDoesNotMutateInput(t *testing.T) {
+	col := newColumnExpr(types.ColumnNameBuiltinTimestamp, types.ColumnTypeBuiltin)
+	late := types.Timestamp(time.Date(2026, 3, 18, 9, 41, 44, 976217699, time.UTC).UnixNano())
+	expr := &BinaryExpr{Left: col, Right: NewLiteral(late), Op: types.BinaryOpLt}
+	tr := TimeRange{
+		Start: time.Date(2026, 3, 14, 16, 43, 30, 0, time.UTC),
+		End:   time.Date(2026, 3, 14, 16, 48, 0, 0, time.UTC),
+	}
+
+	_, clamped := clampExpression(expr, tr)
+	require.True(t, clamped)
+	require.Equal(t, types.BinaryOpLt, expr.Op)
+}
+
 func TestGroupByPushdown(t *testing.T) {
 	t.Run("pushdown to RangeAggregation", func(t *testing.T) {
 		grouping := Grouping{

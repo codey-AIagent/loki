@@ -232,6 +232,7 @@ func clampExpression(e Expression, tr TimeRange) (Expression, bool) {
 		}
 		t2 := time.Unix(0, int64(ts))
 		orig := ts
+		op := e.Op
 		switch e.Op {
 		case types.BinaryOpGte, types.BinaryOpGt:
 			if t2.Before(tr.Start) {
@@ -242,7 +243,7 @@ func clampExpression(e Expression, tr TimeRange) (Expression, bool) {
 			// Start time is inclusive so we don't need to do the same thing there.
 			if t2.After(tr.End) {
 				ts = types.Timestamp(tr.End.UnixNano())
-				e.Op = types.BinaryOpLte
+				op = types.BinaryOpLte
 			}
 		}
 		if ts == orig {
@@ -251,7 +252,7 @@ func clampExpression(e Expression, tr TimeRange) (Expression, bool) {
 		return &BinaryExpr{
 			Left:  e.Left,
 			Right: NewLiteral(ts),
-			Op:    e.Op,
+			Op:    op,
 		}, true
 
 	default:
