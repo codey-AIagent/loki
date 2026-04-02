@@ -71,7 +71,7 @@ message Caches {
   ];
   Cache taskResults = 10 [
     (gogoproto.nullable) = false,
-    (gogoproto.jsontag) = "taskResult"
+    (gogoproto.jsontag) = "taskResults"
   ];
 }
 

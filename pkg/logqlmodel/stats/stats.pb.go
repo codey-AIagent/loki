@@ -112,7 +112,7 @@ type Caches struct {
 	LabelResult         Cache `protobuf:"bytes,7,opt,name=labelResult,proto3" json:"labelResult"`
 	InstantMetricResult Cache `protobuf:"bytes,8,opt,name=instantMetricResult,proto3" json:"instantMetricResult"`
 	LogResult           Cache `protobuf:"bytes,9,opt,name=logResult,proto3" json:"logResult"`
-	TaskResults         Cache `protobuf:"bytes,10,opt,name=taskResults,proto3" json:"taskResult"`
+	TaskResults         Cache `protobuf:"bytes,10,opt,name=taskResults,proto3" json:"taskResults"`
 }
 
 func (m *Caches) Reset()      { *m = Caches{} }
