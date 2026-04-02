@@ -231,7 +231,7 @@ func (cfg *Config) setClusterConfig(cluster *gocql.ClusterConfig) error {
 	case HostPolicyRoundRobin:
 		cluster.PoolConfig.HostSelectionPolicy = gocql.RoundRobinHostPolicy()
 	case HostPolicyTokenAware:
-		cluster.PoolConfig.HostSelectionPolicy = gocql.TokenAwareHostPolicy(gocql.RoundRobinHostPolicy())
+		cluster.PoolConfig.HostSelectionPolicy = gocql.TokenAwareHostPolicy(gocql.RoundRobinHostPolicy(), gocql.DoNotShuffleReplicas())
 	default:
 		return errors.New("Unknown host selection policy")
 	}
